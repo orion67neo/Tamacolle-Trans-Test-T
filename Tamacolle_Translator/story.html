@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Chỉnh Sửa Cốt Truyện và UI - Tamacolle Translator Pro</title>
+  <link rel="stylesheet" href="story.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <h1>✍️ Chỉnh Sửa Cốt Truyện và UI Tamacolle</h1>
+      </div>
+      <div class="header-actions">
+        <button class="btn btn-warning" id="btnOpenLearningCenter" style="background: #f59e0b; color: #fff;">🧠 Quản Lý Dữ Liệu Đã Học</button>
+        <button class="btn btn-secondary" id="btnOpenHistoryCenter" style="background: #3b82f6; color: #fff;">📜 Lịch Sử Dịch Tự Động</button>
+        <button class="btn btn-secondary" id="cleanDupStoryBtn">🧹 Dọn Dẹp Trùng Typewriter</button>
+        <button class="btn btn-primary" id="exportChapterBtn">📤 Export Chapter</button>
+        <button class="btn btn-primary" id="exportStoryBtn">📦 Export Tất Cả</button>
+        <button class="btn btn-success" id="importStoryBtn">📥 Import JSON</button>
+        <button class="btn btn-danger" id="clearStoryBtn">🗑️ Xóa Tất Cả</button>
+        <input type="file" id="storyFileInput" accept=".json" style="display: none;">
+      </div>
+    </header>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+      <div class="stat-card" style="border-left-color: #7c4dff;">
+        <div class="stat-title">Tổng số câu cốt truyện</div>
+        <div class="stat-value" id="statTotalStory">0</div>
+      </div>
+      <div class="stat-card" style="border-left-color: #ea4335;">
+        <div class="stat-title">Đã chỉnh sửa thủ công</div>
+        <div class="stat-value" id="statEditedStory" style="color: #ea4335;">0</div>
+      </div>
+      <div class="stat-card" style="border-left-color: #5f6368;">
+        <div class="stat-title">Dịch Google thô</div>
+        <div class="stat-value" id="statUneditedStory">0</div>
+      </div>
+      <div class="stat-card" style="border-left-color: #34a853;">
+        <div class="stat-title">Đang hiển thị trên game</div>
+        <div class="stat-value" id="statVisibleStory" style="color: #34a853;">0</div>
+      </div>
+      <div class="stat-card" style="border-left-color: #f59e0b;">
+        <div class="stat-title">🆕 Câu thoại mới</div>
+        <div class="stat-value" id="statNewSentencesCount" style="color: #f59e0b;">0</div>
+      </div>
+      <div class="stat-card" style="border-left-color: #6366f1;">
+        <div class="stat-title">📚 Tổng số Chapter</div>
+        <div class="stat-value" id="statTotalChapters" style="color: #6366f1;">0</div>
+      </div>
+      <div class="stat-card" style="border-left-color: #ef4444;">
+        <div class="stat-title">🔴 Chapter đã sửa</div>
+        <div class="stat-value" id="statEditedChapters" style="color: #ef4444;">0</div>
+      </div>
+      <div class="stat-card" style="border-left-color: #64748b;">
+        <div class="stat-title">⚪ Chapter chưa sửa</div>
+        <div class="stat-value" id="statUneditedChapters" style="color: #64748b;">0</div>
+      </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="controls-bar">
+      <!-- HÀNG 1: [🔎 Tìm kiếm] + Filter Tabs -->
+      <div class="controls-row-top">
+        <div class="search-box">
+          <input type="text" id="searchStoryInput" class="search-input" placeholder="🔎 Tìm kiếm theo tiếng Nhật, Google Translate, bản dịch đã sửa...">
+        </div>
+
+        <div class="filter-tabs-wrapper">
+          <div class="filter-tabs">
+            <button class="tab-btn active" data-filter="ALL" id="tabAll">Tất cả</button>
+            <button class="tab-btn" data-filter="NEW_SENTENCES" id="tabNewSentences">🆕 Câu mới (0)</button>
+            <button class="tab-btn" data-filter="STARRED" id="tabStarred">⭐ Đánh dấu</button>
+            <button class="tab-btn" data-filter="UNEDITED" id="tabUnedited">Chưa sửa</button>
+            <button class="tab-btn" data-filter="EDITED" id="tabEdited">🔴 Đã sửa</button>
+            <button class="tab-btn" data-filter="VISIBLE" id="tabVisible">🟢 Đang xuất hiện</button>
+            <button class="tab-btn" data-filter="HISTORICAL" id="tabHistorical">⚪ Đã từng xuất hiện</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HÀNG 2: [Lọc theo câu mới ▼] [📁 Chọn Chapter ▼] [🏷️ Đổi Tên Chapter] ... [Thứ tự xuất hiện ▼] -->
+      <div class="controls-row-bottom">
+        <div class="controls-group-left">
+          <select id="newSentenceFilterSelect" class="sort-select">
+            <option value="ALL">Lọc theo câu mới ▼</option>
+            <option value="HAS_NEW">🆕 Có câu mới</option>
+            <option value="UNPROCESSED_NEW">🟢 Có câu mới chưa xử lý</option>
+            <option value="NO_NEW">⚪ Không có câu mới</option>
+          </select>
+
+          <select id="chapterStorySelect" class="sort-select" style="min-width: 220px; max-width: 320px;">
+            <option value="ALL">📁 Tất cả Chapter ▼</option>
+          </select>
+
+          <button class="btn btn-light btn-rename-chapter-custom" id="btnEditChapterRemark">🏷️ Đổi Tên Chapter</button>
+        </div>
+
+        <div class="controls-group-right">
+          <select id="sortStorySelect" class="sort-select">
+            <option value="ORDER_ASC">Thứ tự xuất hiện trong game (Mặc định)</option>
+            <option value="ORDER_DESC">Thứ tự mới nhất</option>
+            <option value="EDITED_RECENT">Đã chỉnh sửa gần đây</option>
+            <option value="SEEN_RECENT">Được nhìn thấy gần đây</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sentences List Container -->
+    <div id="storyListContainer" class="sentence-list">
+      <div style="text-align: center; color: #888; padding: 40px;">Đang tải danh sách cốt truyện...</div>
+    </div>
+  </div>
+
+  <!-- Modal / Editor Panel -->
+  <div class="modal-overlay" id="storyEditorModal">
+    <div class="modal-container">
+      <div class="modal-header">
+        <h2 class="modal-title" id="editorModalTitle">Chỉnh sửa câu #001</h2>
+        <span class="save-status" id="editorSaveStatus">Đã lưu</span>
+      </div>
+
+      <div class="modal-body">
+        <!-- 1. Tiếng Nhật gốc -->
+        <div class="editor-field">
+          <div class="field-header">
+            <label>Tiếng Nhật gốc</label>
+            <button class="btn btn-light" id="btnCopyJp" style="padding: 3px 8px; font-size: 11px;">📋 Copy</button>
+          </div>
+          <div class="text-jp" id="editorJpText">...</div>
+        </div>
+
+        <!-- 2. Google Translate -->
+        <div class="editor-field">
+          <div class="field-header">
+            <label>Bản dịch thô Google Translate</label>
+            <button class="btn btn-light" id="btnCopyGoogle" style="padding: 3px 8px; font-size: 11px;">📋 Copy</button>
+          </div>
+          <div class="text-trans" id="editorGoogleText">...</div>
+        </div>
+
+        <!-- 3. Bản dịch chỉnh sửa -->
+        <div class="editor-field">
+          <div class="field-header">
+            <label style="color: #ea4335;">Bản dịch đã chỉnh sửa (Ưu tiên hiển thị trên Canvas)</label>
+            <button class="btn btn-light" id="btnCopyEdited" style="padding: 3px 8px; font-size: 11px;">📋 Copy</button>
+          </div>
+          <textarea id="editStoryInput" class="editor-textarea" placeholder="Nhập bản dịch tiếng Việt tối ưu cho cốt truyện..."></textarea>
+        </div>
+
+        <!-- 4. Lịch sử chỉnh sửa -->
+        <div class="editor-field">
+          <label>Lịch sử chỉnh sửa</label>
+          <div class="history-box" id="editorHistoryContainer">
+            <div style="color: #888;">Chưa có lịch sử sửa.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="nav-buttons">
+          <button class="btn btn-secondary" id="btnPrevSentence">← Câu trước (↑)</button>
+          <button class="btn btn-secondary" id="btnNextSentence">Câu tiếp theo → (↓)</button>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+          <button class="btn btn-danger" id="btnDeleteEditorSentence" style="background: #dc2626; color: #fff;">🗑️ Xóa Câu Này</button>
+          <button class="btn btn-danger" id="btnRevertGoogle">🔄 Khôi phục bản Google</button>
+          <button class="btn btn-success" id="btnSaveEditor">💾 Lưu (Ctrl+S / Ctrl+Enter)</button>
+          <button class="btn btn-light" id="btnCloseEditor">Đóng (Esc)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Đổi Tên Chapter -->
+  <div class="modal-overlay" id="chapterRenameModal">
+    <div class="modal-container" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2 class="modal-title">🏷️ Đổi Tên Hiển Thị Chapter</h2>
+        <button class="btn btn-light" id="btnCloseChapterModal" style="padding: 2px 8px;">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="editor-field">
+          <label>Chọn Chapter cần đổi tên</label>
+          <select id="renameChapterSelect" class="sort-select" style="width: 100%;">
+          </select>
+        </div>
+
+        <div class="editor-field" style="margin-top: 12px;">
+          <label>Mã File / Hash gốc (ID Cố Định)</label>
+          <input type="text" id="renameChapterIdInput" class="search-input" readonly style="background: #f1f3f4; color: #555; font-family: monospace;">
+        </div>
+
+        <div class="editor-field" style="margin-top: 12px;">
+          <label style="color: #1a73e8; font-weight: bold;">Tên hiển thị mới (VD: Chương 3 - Tập 1)</label>
+          <input type="text" id="renameChapterNameInput" class="search-input" placeholder="Nhập tên gợi nhớ dễ thuộc...">
+        </div>
+      </div>
+
+      <div class="modal-footer" style="justify-content: flex-end; gap: 8px;">
+        <button class="btn btn-light" id="btnCancelRenameChapter">Hủy</button>
+        <button class="btn btn-success" id="btnSaveChapterRename">💾 Lưu Tên Mới</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Learning Management Center -->
+  <div class="modal-overlay" id="learningCenterModal">
+    <div class="modal-container" style="max-width: 960px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">🧠 Trung Tâm Quản Lý Dữ Liệu Đã Học (Translation Learning Engine)</h2>
+          <div style="font-size: 12px; color: #64748b; margin-top: 2px;">Tự động rút gọn cụm từ, thuật ngữ & cấu trúc câu từ các bản sửa người dùng để áp dụng an toàn vào câu mới.</div>
+        </div>
+        <button class="btn btn-light" id="btnCloseLearningCenter" style="padding: 4px 10px;">✕ Esc</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Learning Stats Grid -->
+        <div class="learning-stats-grid">
+          <div class="learning-stat-box">
+            <div class="learning-stat-label">Tổng Quy Tắc</div>
+            <div class="learning-stat-num" id="statTotalLearnedRules">0</div>
+          </div>
+          <div class="learning-stat-box">
+            <div class="learning-stat-label">Dịch Thủ Công (Exact)</div>
+            <div class="learning-stat-num" id="statLearnedExact" style="color: #3730a3;">0</div>
+          </div>
+          <div class="learning-stat-box">
+            <div class="learning-stat-label">Cụm Từ (Phrase)</div>
+            <div class="learning-stat-num" id="statLearnedPhrases" style="color: #166534;">0</div>
+          </div>
+          <div class="learning-stat-box">
+            <div class="learning-stat-label">Thuật Ngữ (Term)</div>
+            <div class="learning-stat-num" id="statLearnedTerms" style="color: #92400e;">0</div>
+          </div>
+          <div class="learning-stat-box">
+            <div class="learning-stat-label">Cấu Trúc (Pattern)</div>
+            <div class="learning-stat-num" id="statLearnedPatterns" style="color: #6b21a8;">0</div>
+          </div>
+          <div class="learning-stat-box">
+            <div class="learning-stat-label">Đã Xác Nhận</div>
+            <div class="learning-stat-num" id="statLearnedConfirmed" style="color: #059669;">0</div>
+          </div>
+        </div>
+
+        <!-- Toolbar & Filters -->
+        <div class="controls-bar" style="margin-bottom: 12px; padding: 12px 16px;">
+          <div class="search-box">
+            <input type="text" id="searchLearningInput" class="search-input" placeholder="🔎 Tìm quy tắc đã học theo tiếng Nhật, bản dịch tiếng Việt, ID...">
+          </div>
+
+          <select id="filterLearningType" class="sort-select">
+            <option value="ALL">Tất cả loại (All Types)</option>
+            <option value="EXACT">📝 Dịch Thủ Công (Exact)</option>
+            <option value="PHRASE">🔗 Cụm Từ (Phrase)</option>
+            <option value="TERMINOLOGY">📚 Thuật Ngữ (Terminology)</option>
+            <option value="PATTERN">🎯 Cấu Trúc (Pattern)</option>
+          </select>
+
+          <select id="filterLearningConfidence" class="sort-select">
+            <option value="ALL">Mọi độ tin cậy (All Confidence)</option>
+            <option value="HIGH">🟢 HIGH (🟢 Đã xác nhận / Tin cậy cao)</option>
+            <option value="MEDIUM">🟡 MEDIUM (Tin cậy vừa)</option>
+            <option value="LOW">🔴 LOW (Cần xem xét)</option>
+          </select>
+
+          <select id="filterLearningStatus" class="sort-select">
+            <option value="ALL">Mọi trạng thái</option>
+            <option value="ENABLED">🟢 Đang sử dụng</option>
+            <option value="DISABLED">⚪ Đã tắt</option>
+          </select>
+
+          <select id="sortLearningSelect" class="sort-select">
+            <option value="PRIORITY">Ưu tiên pipeline (#1 -> #6)</option>
+            <option value="CONFIDENCE_DESC">Độ tin cậy cao nhất</option>
+            <option value="USAGE_DESC">Số lần sử dụng nhiều nhất</option>
+            <option value="RECENT_DESC">Mới học gần đây</option>
+          </select>
+        </div>
+
+        <!-- Rules List Container -->
+        <div id="learningRulesContainer" style="display: flex; flex-direction: column; gap: 10px; min-height: 200px;">
+          <div style="text-align: center; color: #888; padding: 30px;">Đang tải danh sách kiến thức đã học...</div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button class="btn btn-danger" id="btnClearAllLearningBtn">🗑️ Xóa Tất Cả Dữ Liệu Đã Học</button>
+        <button class="btn btn-light" id="btnCloseLearningFooter">Đóng Modal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Auto Translation History -->
+  <div class="modal-overlay" id="translationHistoryModal">
+    <div class="modal-container" style="max-width: 980px;">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title">📜 Lịch Sử Dịch Tự Động (Auto Translation History)</h2>
+          <div style="font-size: 12px; color: #64748b; margin-top: 2px;">Nhật ký ghi lại chính xác từng bước xử lý của Google Translate, Learning Engine & Manual Edits.</div>
+        </div>
+        <button class="btn btn-light" id="btnCloseHistoryCenter" style="padding: 4px 10px;">✕ Esc</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- History Stats Grid -->
+        <div class="learning-stats-grid">
+          <div class="learning-stat-box">
+            <div class="learning-stat-label">Tổng Nhật Ký</div>
+            <div class="learning-stat-num" id="statTotalHistory">0</div>
+          </div>
+          <div class="learning-stat-box">
+            <div class="learning-stat-label">🟪 Manual Edit</div>
+            <div class="learning-stat-num" id="statHistManual" style="color: #9f1239;">0</div>
+          </div>
+          <div class="learning-stat-box">
+            <div class="learning-stat-label">🟩 Google + Learning</div>
+            <div class="learning-stat-num" id="statHistLearning" style="color: #065f46;">0</div>
+          </div>
+          <div class="learning-stat-box">
+            <div class="learning-stat-label">🟦 Google Full</div>
+            <div class="learning-stat-num" id="statHistGoogle" style="color: #1e40af;">0</div>
+          </div>
+          <div class="learning-stat-box">
+            <div class="learning-stat-label">🟧 Fallbacks / Warnings</div>
+            <div class="learning-stat-num" id="statHistFallback" style="color: #9a3412;">0</div>
+          </div>
+        </div>
+
+        <!-- Toolbar & Filters -->
+        <div class="controls-bar" style="margin-bottom: 12px; padding: 12px 16px;">
+          <div class="search-box">
+            <input type="text" id="searchHistoryInput" class="search-input" placeholder="🔎 Tìm lịch sử theo tiếng Nhật, bản dịch, Chapter, Rule ID...">
+          </div>
+
+          <select id="filterHistoryMode" class="sort-select">
+            <option value="ALL">Tất cả chế độ (All Modes)</option>
+            <option value="MANUAL">🟪 MANUAL (Sửa thủ công)</option>
+            <option value="GOOGLE_LEARNING">🟩 GOOGLE + LEARNING (Đã học)</option>
+            <option value="GOOGLE_FULL">🟦 GOOGLE FULL (Google thuần)</option>
+            <option value="FALLBACK">🟧 FALLBACK (Từ chối quy tắc)</option>
+          </select>
+
+          <select id="filterHistoryChapter" class="sort-select" style="max-width: 180px;">
+            <option value="ALL">Tất cả Chapter</option>
+          </select>
+        </div>
+
+        <!-- History Items Container -->
+        <div id="historyLogsContainer" style="display: flex; flex-direction: column; gap: 12px; min-height: 220px;">
+          <div style="text-align: center; color: #888; padding: 30px;">Đang tải nhật ký dịch tự động...</div>
+        </div>
+
+        <!-- History Pagination Controls -->
+        <div id="historyPaginationContainer" style="display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding-top: 10px; border-top: 1px solid #e2e8f0; flex-wrap: wrap; gap: 8px;">
+          <div id="historyPaginationInfo" style="font-size: 12px; font-weight: 600; color: #64748b;">Hiển thị 0 / 0 nhật ký</div>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button class="btn btn-light" id="btnPrevHistoryPage" style="padding: 4px 10px; font-size: 12px;">← Trang trước</button>
+            <span id="historyPageLabel" style="font-size: 12px; font-weight: 700; color: #1e293b; padding: 0 6px;">Trang 1 / 1</span>
+            <button class="btn btn-light" id="btnNextHistoryPage" style="padding: 4px 10px; font-size: 12px;">Trang sau →</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="justify-content: space-between;">
+        <button class="btn btn-danger" id="btnClearAllHistoryBtn">🗑️ Xóa Toàn Bộ Lịch Sử Dịch</button>
+        <button class="btn btn-light" id="btnCloseHistoryFooter">Đóng Modal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast alert -->
+  <div id="toastMsg" class="toast">Đã cập nhật thành công!</div>
+
+  <script src="story.js"></script>
+</body>
+</html>

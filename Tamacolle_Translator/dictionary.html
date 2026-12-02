@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Quản Lý Từ Điển - Game Translator Pro</title>
+  <style>
+    :root {
+      --primary-color: #6366f1;
+      --primary-hover: #4f46e5;
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border-color: #e2e8f0;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      margin: 0;
+      padding: 24px;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .header-box {
+      background: var(--card-bg);
+      padding: 20px 24px;
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 8px 0;
+      color: var(--primary-color);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .info-box {
+      background: #eef2ff;
+      border-left: 4px solid var(--primary-color);
+      padding: 12px 16px;
+      font-size: 13px;
+      margin-top: 10px;
+      line-height: 1.6;
+      border-radius: 6px;
+      color: #3730a3;
+    }
+    
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .tab-btn {
+      padding: 8px 16px;
+      border: none;
+      background: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-muted);
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      background: #e2e8f0;
+      color: var(--text-main);
+    }
+
+    .tab-btn.active {
+      background: var(--primary-color);
+      color: #fff;
+      box-shadow: 0 2px 4px rgba(99, 102, 241, 0.3);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      background: var(--card-bg);
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 280px;
+      padding: 10px 14px;
+      font-size: 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+    
+    .btn {
+      padding: 8px 14px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 13px;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-clean { background-color: #f59e0b; }
+    .btn-clean:hover { background-color: #d97706; }
+
+    .btn-merge { background-color: #8b5cf6; }
+    .btn-merge:hover { background-color: #7c3aed; }
+
+    .btn-export { background-color: var(--primary-color); }
+    .btn-export:hover { background-color: var(--primary-hover); }
+
+    .btn-import { background-color: #10b981; }
+    .btn-import:hover { background-color: #059669; }
+
+    .btn-danger { background-color: #ef4444; }
+    .btn-danger:hover { background-color: #dc2626; }
+
+    .btn-delete-row { background-color: #ef4444; padding: 4px 10px; font-size: 11px; border-radius: 6px; }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: var(--card-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-color);
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border-color);
+      font-size: 13px;
+      word-break: break-word;
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: var(--text-muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.05em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr:hover {
+      background-color: #f1f5f9;
+    }
+
+    .jp-col { width: 40%; color: #1e293b; font-family: 'Meiryo', 'MS PGothic', sans-serif; }
+    .vn-col { width: 45%; color: #047857; font-weight: 500; }
+    .action-col { width: 10%; text-align: center; }
+    .count-text { font-size: 13px; font-weight: 700; color: var(--text-muted); }
+  </style>
+</head>
+<body>
+
+  <div class="header-box">
+    <h1>📖 Trình Quản Lý & Xem Từ Điển Dịch Game</h1>
+    <div class="info-box">
+      <strong>Vị trí lưu trữ dữ liệu:</strong> Bộ nhớ vĩnh viễn <code>chrome.storage.local</code> của Extension.<br>
+      Tự động chặn mã nhị phân rác và lọc trùng lặp dữ liệu.
+    </div>
+  </div>
+
+  <!-- Tab Chuyển đổi -->
+  <div class="nav-tabs">
+    <button class="tab-btn active" id="tabAllBtn">📚 Tất Cả Từ Điển</button>
+    <button class="tab-btn" id="tabDupBtn">🔍 Câu Trùng Lặp (<span id="dupCount">0</span>)</button>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="searchInput" class="search-input" placeholder="🔍 Tìm kiếm câu Tiếng Nhật hoặc Tiếng Việt...">
+    <span class="count-text">Hiển thị: <span id="totalCount">0</span> câu</span>
+    
+    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+      <button class="btn btn-clean" id="cleanGarbageBtn">🧹 Dọn Rác Nhị Phân</button>
+      <button class="btn btn-merge" id="mergeDupBtn">🔄 Lọc & Gộp Trùng</button>
+      <button class="btn btn-export" id="exportBtn">📥 Xuất JSON</button>
+      <button class="btn btn-import" id="importBtn">📤 Nhập JSON</button>
+      <input type="file" id="fileInput" accept=".json" style="display: none;">
+      <button class="btn btn-danger" id="clearBtn">🗑️ Xóa Tất Cả</button>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 5%;">#</th>
+        <th class="jp-col">Tiếng Nhật (Gốc)</th>
+        <th class="vn-col">Tiếng Việt (Đã Dịch)</th>
+        <th class="action-col">Thao Tác</th>
+      </tr>
+    </thead>
+    <tbody id="dictTableBody">
+      <tr>
+        <td colspan="4" style="text-align: center; color: #888;">Đang tải từ điển...</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <script src="dictionary.js"></script>
+</body>
+</html>

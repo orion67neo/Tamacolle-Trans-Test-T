@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --game-btn: #0284c7;
+      --game-btn-hover: #0369a1;
+      --bg: #f8fafc;
+      --card-bg: rgba(255, 255, 255, 0.88);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: rgba(226, 232, 240, 0.8);
+    }
+    body {
+      width: 320px;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      padding: 14px;
+      margin: 0;
+      background: url('popup_bg.jpg') no-repeat center center;
+      background-size: cover;
+      color: var(--text);
+      box-sizing: border-box;
+      font-size: 13px;
+      position: relative;
+    }
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 0;
+    }
+    h3, .card {
+      position: relative;
+      z-index: 1;
+    }
+    h3 {
+      margin: 0 0 12px 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: #312e81;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+    }
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(10px);
+      padding: 14px;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+      border: 1px solid var(--border);
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 8px 0;
+      font-size: 12px;
+    }
+    .label { color: var(--text-muted); font-weight: 600; }
+    .value { font-weight: 700; }
+
+    /* Chapter Display Box Styling */
+    .row-chapter-box {
+      background: rgba(241, 245, 249, 0.9);
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+    }
+    .chapter-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .chapter-main-text {
+      font-weight: 700;
+      color: var(--primary);
+      max-width: 160px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: right;
+    }
+    .chapter-sub-text {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-family: monospace;
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+      display: none;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .status-idle { background: #e0e7ff; color: #3730a3; }
+    .status-translating { background: #fef3c7; color: #92400e; }
+
+    .btn {
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      width: 100%;
+      text-align: center;
+      margin-top: 10px;
+      display: block;
+      box-sizing: border-box;
+      transition: all 0.15s ease;
+      color: #fff;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-story { background: var(--primary); }
+    .btn-story:hover { background: var(--primary-hover); box-shadow: 0 4px 12px rgba(79, 70, 229, 0.35); }
+    .btn-game { background: var(--game-btn); }
+    .btn-game:hover { background: var(--game-btn-hover); box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35); }
+
+    details { margin-top: 8px; }
+    summary { font-size: 12px; font-weight: 700; color: var(--primary); cursor: pointer; padding: 4px 0; outline: none; }
+    .advanced-box { background: rgba(241, 245, 249, 0.9); padding: 10px; border-radius: 8px; margin-top: 6px; border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <h3>
+    Tamacolle Translator
+    <span id="statusBadge" class="status-badge status-idle">Đang hoạt động</span>
+  </h3>
+
+  <div class="card">
+    <button class="btn btn-story" id="openStoryBtn">✍️ Chỉnh Sửa Cốt Truyện và UI</button>
+
+    <!-- Chapter Info Box -->
+    <div class="row-chapter-box" id="popupChapterBox">
+      <div class="chapter-title-row">
+        <span class="label">📖 Chapter hiện tại:</span>
+        <span class="value chapter-main-text" id="popupChapterRemark" title="Chưa xác định">Chưa xác định</span>
+      </div>
+      <div class="chapter-sub-text" id="popupChapterId" title=""></div>
+    </div>
+
+    <div class="row"><span class="label">Từ điển hiện có:</span><span class="value" id="statDictSize" style="color:var(--primary);">0 câu</span></div>
+    <div class="row"><span class="label">Mới thêm vào phiên này:</span><span class="value" id="statNewlyAdded" style="color:#059669;">0 câu</span></div>
+
+    <button class="btn btn-game" id="playGameBtn">🎮 Mở Game Tamacolle</button>
+
+    <details>
+      <summary>⚙️ Phần Nâng Cao (Advanced)</summary>
+      <div class="advanced-box">
+        <div class="row"><span class="label">Công cụ dịch:</span><span class="value">Google Translate</span></div>
+        <div class="row"><span class="label">Dữ liệu đã học (Learning):</span><span class="value" id="statLearnedRulesCount" style="color:#7c4dff">0 quy tắc</span></div>
+        <div class="row"><span class="label">Hàng chờ (Queue):</span><span class="value" id="statQueueSize">0</span></div>
+        <div class="row"><span class="label">Cache Hit / Miss:</span><span class="value"><span id="statHit" style="color:#059669">0</span> / <span id="statMiss" style="color:#dc2626">0</span></span></div>
+      </div>
+    </details>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

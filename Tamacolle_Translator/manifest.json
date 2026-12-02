@@ -1,0 +1,55 @@
+{
+  "manifest_version": 2,
+  "name": "Tamacolle Translator Pro",
+  "version": "2.1.2",
+  "description": "Hệ thống dịch tự động game Canvas HTML5 - Tích hợp Trang Chỉnh Sửa Cốt Truyện Realtime Pro & Giao diện Popup tối giản",
+  "icons": {
+    "16": "icon.png",
+    "32": "icon.png",
+    "48": "icon.png",
+    "128": "icon.png"
+  },
+  "permissions": [
+    "activeTab",
+    "storage",
+    "unlimitedStorage",
+    "*://nijitama.app/*",
+    "https://translate.googleapis.com/*",
+    "https://raw.githubusercontent.com/*"
+  ],
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": true
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://nijitama.app/*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "web_accessible_resources": [
+    "injected.js",
+    "pretranslated.json",
+    "dictionary.html",
+    "dictionary.js",
+    "story.html",
+    "story.js",
+    "story.css",
+    "popup_bg.jpg"
+  ],
+  "browser_action": {
+    "default_popup": "popup.html"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "tamacolle-translator-ios@tamacolle.local",
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}
